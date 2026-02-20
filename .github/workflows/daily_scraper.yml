@@ -1,0 +1,29 @@
+name: Daily Trend Scraper
+
+on:
+  schedule:
+    # 毎日朝8:00 JST (日本時間)に実行 = 23:00 UTC
+    - cron: '0 23 * * *'
+  # 手動実行用
+  workflow_dispatch:
+
+jobs:
+  scrape-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run Scraper and send to Google Sheets webhook
+        env:
+          # Make.com で作成するWebhook URLをGitHub Secretsに設定します
+          MAKE_WEBHOOK_URL: ${{ secrets.MAKE_WEBHOOK_URL }}
+        run: node push_to_sheets.js
